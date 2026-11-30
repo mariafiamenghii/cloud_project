@@ -26,6 +26,15 @@ test("association options come only from Front Row events, without duplicates", 
   assert.deepEqual(associationOptions(events), ["ESADE Finance Club", "ESADE Tech Club"]);
 });
 
+test("associations of the sample ESADE events are offered in the survey", () => {
+  const events = [
+    { artist: "Esade Sports", source: "sample" },
+    { artist: "The E3 Initiative", source: "sample" },
+    { artist: "Palau de la Música", source: "barcelona_open_data" },
+  ];
+  assert.deepEqual(associationOptions(events), ["Esade Sports", "The E3 Initiative"]);
+});
+
 test("survey always offers the ESADE associations first, then other publishers once", () => {
   const options = surveyAssociations(["esade sports", "Tech Club"]);
   assert.deepEqual(options.slice(0, ESADE_ASSOCIATIONS.length), ESADE_ASSOCIATIONS);

@@ -36,8 +36,10 @@ they still display, and the recommendations treat them as `music`.
 180 Degrees Consulting, The E3 Initiative...) in `data/sample_events.json`, each
 with a short `description`. Dates and prices are fictional. The association names
 are the same as the survey list (`ESADE_ASSOCIATIONS`). They are sold in the app.
+They are stored with `source = "sample"` and appear under ESADE Events.
 ```
-python3 scripts/load_events.py
+python3 scripts/load_events.py                     # report: new / updated / unchanged / collisions
+python3 scripts/load_events.py --apply             # creates new events, never resets sold tickets
 python3 scripts/cleanup_legacy_events.py           # report: lists the older sample events
 python3 scripts/cleanup_legacy_events.py --apply   # after the team agrees: deletes them
 ```
