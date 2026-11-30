@@ -94,6 +94,8 @@ def legacy_handler(event, context):
             ).get("Item")
             if not item:
                 return _response(404, {"error": "Event not found"})
+            if item.get("archived") is True:
+                return _response(400, {"error": "This event is no longer on sale"})
             if item.get("inventoryVersion") == 2:
                 return _response(409, {"error": "This event uses ticket quantities. Refresh the purchase page."})
             capacity = item.get("capacity")
@@ -164,6 +166,8 @@ def handler(event, context):
             item = ddb.Table(os.environ["EVENTS_TABLE"]).get_item(Key={"eventId": event_id}, ConsistentRead=True).get("Item")
             if not item:
                 return _response(404, {"error": "Event not found"})
+            if item.get("archived") is True:
+                return _response(400, {"error": "This event is no longer on sale"})
             if item.get("source") in ("ticketmaster", "barcelona_open_data"):
                 return _response(400, {"error": "Use the external ticket provider"})
             if _is_past(item.get("date")):

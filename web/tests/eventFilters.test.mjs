@@ -81,3 +81,26 @@ test("event dates are shown in Spanish time and invalid dates are kept", () => {
   assert.equal(formatEventDate("2026-12-12T20:30:00Z"), "Sat, 12 Dec 2026 · 21:30");
   assert.equal(formatEventDate("TBA"), "TBA");
 });
+
+test("sample ESADE events count as ESADE (Front Row) events everywhere", () => {
+  const catalogue = [
+    ev({ name: "Charity Market", artist: "Empresa i Societat", genre: "volunteering", city: "Barcelona", price: 0, source: "sample" }),
+    ev({ name: "Finance Talk", artist: "ESFS", genre: "finance", city: "Barcelona", price: 15, source: "sample" }),
+    ev({ name: "Published", artist: "Esade Sports", genre: "sports", city: "Barcelona", price: 5 }),
+    ev({ name: "Internal", genre: "tech", city: "Barcelona", price: 8, source: "internal" }),
+    ev({ name: "City Expo", genre: "art", city: "Barcelona", price: 12, currency: "EUR", source: "barcelona_open_data" }),
+    ev({ name: "Old Concert", genre: "rock", city: "Barcelona", price: 40, source: "ticketmaster" }),
+  ];
+  assert.equal(eventSource({ source: "sample" }), "frontrow");
+  assert.deepEqual(names(applyFilters(catalogue, { ...DEFAULT_FILTERS, source: "frontrow" })),
+    ["Charity Market", "Finance Talk", "Published", "Internal"]);
+  assert.deepEqual(names(applyFilters(catalogue, { ...DEFAULT_FILTERS, source: "barcelona" })), ["City Expo"]);
+  assert.equal(applyFilters(catalogue, DEFAULT_FILTERS).length, catalogue.length);
+  // Sample prices are euros, so a free sample event passes a price filter and counts toward the slider.
+  assert.equal(comparablePrice(catalogue[0]), 0);
+  assert.equal(comparablePrice(catalogue[1]), 15);
+  assert.deepEqual(names(applyFilters(catalogue, { ...DEFAULT_FILTERS, source: "frontrow", maxPrice: 10 })),
+    ["Charity Market", "Published", "Internal"]);
+  assert.equal(hiddenUnpricedCount(catalogue, { ...DEFAULT_FILTERS, source: "frontrow", maxPrice: 10 }), 0);
+  assert.equal(priceCeiling(catalogue.slice(0, 2)), 15);
+});

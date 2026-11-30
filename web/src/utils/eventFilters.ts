@@ -2,8 +2,10 @@
 //
 // Data model notes (checked against the events table):
 // - source is "barcelona_open_data" for events imported from the Barcelona city
-//   agenda, "ticketmaster" for the legacy import (being removed), and "internal"
-//   or missing for events published on FRONT ROW by ESADE associations. External
+//   agenda, "ticketmaster" for the legacy import (being removed), "sample" for the
+//   ESADE association events loaded by scripts/load_events.py, and "internal" or
+//   missing for events published on FRONT ROW by ESADE associations. Sample and
+//   published events are both ESADE events sold in the app. External
 //   events are only shown with a link; Front Row events are sold in the app. Any
 //   other value is unknown and only appears under "All Events".
 // - Front Row prices are stored without a currency and are sold in euros.
@@ -13,6 +15,9 @@
 //   "Include events without a listed price". They are never treated as €0.
 
 export type SourceFilter = "all" | "frontrow" | "ticketmaster" | "barcelona";
+
+/** Sources of ESADE events sold in the app (missing source also counts). */
+export const FRONT_ROW_SOURCES = ["internal", "sample"];
 
 /** Sources whose tickets are sold elsewhere (we only show them). */
 export const EXTERNAL_SOURCES = ["ticketmaster", "barcelona_open_data"];
@@ -50,7 +55,7 @@ export const PRICE_CURRENCY = "EUR";
 export function eventSource(event: { source?: string }): "frontrow" | "ticketmaster" | "barcelona" | "other" {
   if (event.source === "ticketmaster") return "ticketmaster";
   if (event.source === "barcelona_open_data") return "barcelona";
-  if (event.source === undefined || event.source === "internal") return "frontrow";
+  if (event.source === undefined || FRONT_ROW_SOURCES.includes(event.source)) return "frontrow";
   return "other";
 }
 

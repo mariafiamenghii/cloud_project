@@ -114,8 +114,9 @@ class CleanupLegacyEventsTests(unittest.TestCase):
 
     def test_events_loaded_by_load_events_are_never_legacy(self):
         # Runs the real loader against Moto, so both scripts keep the same eventId formula.
-        with contextlib.redirect_stdout(io.StringIO()):
-            runpy.run_path(str(cleanup.ROOT / "scripts/load_events.py"))
+        script = str(cleanup.ROOT / "scripts/load_events.py")
+        with contextlib.redirect_stdout(io.StringIO()), patch.object(sys, "argv", [script, "--apply"]):
+            runpy.run_path(script, run_name="__main__")
         loaded = [e for e in cleanup.scan(self.events) if e["eventId"] in cleanup.CURRENT_SAMPLE_IDS]
         self.assertEqual(len(loaded), len(cleanup.CURRENT_SAMPLE_IDS))
         self.assertFalse(any(cleanup.is_legacy(e) for e in loaded))
