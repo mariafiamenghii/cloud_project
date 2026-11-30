@@ -5,13 +5,15 @@ it and new purchases are refused, but the item stays in the table, so existing
 orders, tickets, QR codes and inventory (sold, reserved, available) are untouched.
 
 Which events:
-    --legacy-imports    every event scripts/cleanup_legacy_events.py classes as a
-                        legacy import (Ticketmaster, Barcelona with an old genre)
+    --legacy-imports [SOURCE ...]
+                        events scripts/cleanup_legacy_events.py classes as legacy
+                        imports (Ticketmaster, Barcelona with an old genre); give
+                        sources to limit it, e.g. --legacy-imports ticketmaster
     --ids-file FILE     explicit event ids, one per line (# comments allowed), for
                         example old events published in the app before the new scope
 
-    python3 scripts/archive_events.py --legacy-imports --ids-file ids.txt            (report)
-    python3 scripts/archive_events.py --legacy-imports --ids-file ids.txt --apply    (archive)
+    python3 scripts/archive_events.py --legacy-imports ticketmaster --ids-file ids.txt          (report)
+    python3 scripts/archive_events.py --legacy-imports ticketmaster --ids-file ids.txt --apply  (archive)
     python3 scripts/archive_events.py --ids-file ids.txt --restore --apply           (show again)
 
 Current sample events (data/sample_events.json) are never archived.
@@ -39,12 +41,16 @@ def read_ids(path):
 
 
 def select(events, legacy_imports, ids, restore):
-    """Events to change, and explicit ids that were refused or not found."""
+    """Events to change, and explicit ids that were refused or not found.
+
+    legacy_imports: None (none), an empty list (every import source) or a list of sources.
+    """
     by_id = {e["eventId"]: e for e in events}
     chosen, problems = {}, []
-    if legacy_imports:
+    if legacy_imports is not None:
+        sources = set(legacy_imports) or IMPORT_SOURCES
         for event in events:
-            if (event.get("source") or "") in IMPORT_SOURCES and cleanup.is_legacy(event):
+            if (event.get("source") or "") in sources and cleanup.is_legacy(event):
                 chosen[event["eventId"]] = event
     for event_id in ids:
         event = by_id.get(event_id)
@@ -81,14 +87,14 @@ def set_archived(table, event, archive, now):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--legacy-imports", action="store_true")
+    parser.add_argument("--legacy-imports", nargs="*", choices=sorted(IMPORT_SOURCES), metavar="SOURCE")
     parser.add_argument("--ids-file")
     parser.add_argument("--restore", action="store_true", help="un-archive instead")
     parser.add_argument("--apply", action="store_true", help="write (default: report only)")
     parser.add_argument("--prefix", default="ticketing")
     parser.add_argument("--region", default="us-east-1")
     args = parser.parse_args(argv)
-    if not args.legacy_imports and not args.ids_file:
+    if args.legacy_imports is None and not args.ids_file:
         parser.error("choose --legacy-imports and/or --ids-file")
 
     ddb = boto3.Session(region_name=args.region).resource("dynamodb")

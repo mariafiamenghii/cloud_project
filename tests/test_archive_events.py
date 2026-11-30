@@ -101,6 +101,11 @@ class ArchiveEventsTests(unittest.TestCase):
         self.run_script("--ids-file", str(self.ids), "--restore", "--apply")
         self.assertEqual(self.item("old-concert"), before)
 
+    def test_legacy_imports_can_be_limited_to_one_source(self):
+        self.run_script("--legacy-imports", "ticketmaster", "--apply")
+        self.assertEqual(self.listed(), {e["eventId"] for e in EVENTS} - {"tm"})
+        self.assertNotIn("archived", self.item("old-bcn"))
+
     def test_archived_event_is_404_and_cannot_be_bought(self):
         self.run_script("--ids-file", str(self.ids), "--apply")
         detail = list_events.handler({"pathParameters": {"eventId": "old-concert"}}, None)
