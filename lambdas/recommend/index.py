@@ -84,7 +84,7 @@ def score_event(e, prefs):
 
 
 def recommend(events, prefs, today, limit=10):
-    upcoming = [e for e in events if str(e.get("date", "")) >= today]
+    upcoming = [e for e in events if str(e.get("date", "")) >= today and e.get("archived") is not True]
     scored = []
     for e in upcoming:
         s, why = score_event(e, prefs)
