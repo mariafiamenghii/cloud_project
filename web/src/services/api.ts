@@ -293,3 +293,66 @@ export async function deleteEvent(eventId: string): Promise<void> {
     true
   );
 }
+
+// ATTENDEES AND CHECK-IN: an association sees and scans its own events, an admin any event.
+
+export type AttendeeTicket = {
+  ticketId: string;
+  ticketNumber?: number;
+  checkedInAt?: number | null;
+};
+
+export type Attendee = {
+  orderId: string;
+  email: string | null;
+  name: string | null;
+  quantity: number;
+  totalPrice?: number | null;
+  purchasedAt?: number | null;
+  tickets: AttendeeTicket[];
+};
+
+export type AttendeeList = {
+  event: { eventId: string; name?: string; date?: string };
+  attendees: Attendee[];
+  ticketCount: number;
+  checkedIn: number;
+};
+
+export async function getAttendees(eventId: string): Promise<AttendeeList> {
+  const data = await apiRequest(`/my-events/${encodeURIComponent(eventId)}/attendees`, {}, true);
+  if (!data || typeof data !== "object" || !("attendees" in data) || !Array.isArray(data.attendees)) {
+    throw new Error("Invalid attendees response");
+  }
+  return data as AttendeeList;
+}
+
+export type CheckInResult = {
+  result: "checked_in" | "already_checked_in" | "wrong_event" | "invalid";
+  error?: string;
+  ticketId?: string;
+  ticketNumber?: number;
+  quantity?: number;
+  email?: string | null;
+  name?: string | null;
+  checkedInAt?: number | null;
+};
+
+/**
+ * Sends a scanned code. Refusals (already used, wrong event, unknown ticket)
+ * come back as a result instead of an exception, so the scanner can show them.
+ */
+export async function checkInTicket(eventId: string, code: string): Promise<CheckInResult> {
+  if (!API_URL) throw new Error("AWS API URL is not configured");
+  const session = await fetchAuthSession();
+  const token = session.tokens?.accessToken?.toString();
+  if (!token) throw new Error("You must log in first");
+  const response = await fetch(`${API_URL.replace(/\/$/, "")}/check-ins`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+    body: JSON.stringify({ eventId, code }),
+  });
+  const body = await response.json().catch(() => ({}));
+  if (body && typeof body.result === "string") return body as CheckInResult;
+  throw new Error(body?.error || `Check-in failed (${response.status})`);
+}

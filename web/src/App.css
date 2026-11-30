@@ -1561,3 +1561,129 @@
     padding: 20px;
   }
 }
+
+/* ============ Attendees and check-in ============ */
+
+.sales-actions {
+  white-space: nowrap;
+}
+
+.checkin-panel {
+  margin: 0 0 32px;
+  padding: 20px;
+  border: 2px solid var(--fr-black);
+  border-radius: var(--fr-radius);
+  background: var(--fr-white);
+  box-shadow: var(--fr-shadow);
+}
+
+.checkin-panel h2,
+.attendees-toolbar h2 {
+  margin: 0 0 8px;
+  font-size: 20px;
+  font-weight: 900;
+}
+
+.checkin-help {
+  margin: 0 0 16px;
+  color: var(--fr-text-muted);
+}
+
+.scanner {
+  display: grid;
+  gap: 12px;
+  justify-items: start;
+}
+
+.scanner-video {
+  width: 100%;
+  max-width: 420px;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border: 2px solid var(--fr-black);
+  border-radius: var(--fr-radius-sm);
+  background: var(--fr-black);
+}
+
+.scanner-start,
+.checkin-manual button,
+.attendees-toolbar button {
+  padding: 10px 18px;
+  border: 2px solid var(--fr-black);
+  border-radius: 999px;
+  background: var(--fr-yellow);
+  color: var(--fr-black);
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.scanner-start:hover,
+.checkin-manual button:hover:not(:disabled),
+.attendees-toolbar button:hover:not(:disabled) {
+  background: var(--fr-yellow-strong);
+}
+
+.checkin-manual {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.checkin-manual label {
+  flex-basis: 100%;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.checkin-manual input,
+.attendees-toolbar input {
+  flex: 1 1 260px;
+  min-width: 0;
+  padding: 10px 14px;
+  border: 2px solid var(--fr-black);
+  border-radius: var(--fr-radius-sm);
+  font: inherit;
+}
+
+.scan-result {
+  display: grid;
+  gap: 4px;
+  margin-top: 16px;
+  padding: 16px 18px;
+  border: 2px solid currentColor;
+  border-radius: var(--fr-radius-sm);
+  font-size: 15px;
+}
+
+.scan-result strong {
+  font-size: 20px;
+}
+
+.scan-ok {
+  background: var(--fr-success-bg);
+  color: var(--fr-success);
+}
+
+.scan-warn {
+  background: var(--fr-yellow-soft);
+  color: #6b4e00;
+}
+
+.scan-error {
+  background: var(--fr-error-bg);
+  color: var(--fr-error);
+}
+
+.attendees-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.attendees-toolbar h2 {
+  margin: 0 auto 0 0;
+}

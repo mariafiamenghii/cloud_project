@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 
 import { deleteEvent, getMyEvents } from "../services/api";
 import type { EventSales } from "../services/api";
+import EventAttendees from "./EventAttendees";
 
 const REFRESH_MS = 15000;
 
@@ -19,6 +20,7 @@ export default function ArtistSales() {
   const [confirmId, setConfirmId] = useState("");
   const [deletingId, setDeletingId] = useState("");
   const [deleteError, setDeleteError] = useState("");
+  const [attendeesOf, setAttendeesOf] = useState<EventSales | null>(null);
 
   async function handleDelete(eventId: string) {
     setDeleteError("");
@@ -68,6 +70,16 @@ export default function ArtistSales() {
 
   const totalSold = events?.reduce((sum, e) => sum + e.sold, 0) ?? 0;
   const totalRevenue = events?.reduce((sum, e) => sum + e.revenue, 0) ?? 0;
+
+  if (attendeesOf) {
+    return (
+      <EventAttendees
+        eventId={attendeesOf.eventId}
+        eventName={attendeesOf.name}
+        onBack={() => setAttendeesOf(null)}
+      />
+    );
+  }
 
   return (
     <main className="container">
@@ -119,7 +131,10 @@ export default function ArtistSales() {
                   <td>{e.available}</td>
                   <td>{euros(e.revenue)}</td>
                   <td>{e.soldOut ? "Sold out" : "On sale"}</td>
-                  <td>
+                  <td className="sales-actions">
+                    <button type="button" onClick={() => setAttendeesOf(e)}>
+                      Attendees &amp; check-in
+                    </button>{" "}
                     {confirmId === e.eventId ? (
                       <>
                         <button

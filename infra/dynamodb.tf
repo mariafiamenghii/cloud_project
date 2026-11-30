@@ -71,6 +71,14 @@ resource "aws_dynamodb_table" "tickets" {
     type = "S"
   }
 
+  # Check-in finds a ticket from the id in its QR code (lambdas/attendees).
+  # Keys only: the Lambda then reads the ticket with a consistent get_item.
+  global_secondary_index {
+    name            = "by-ticket"
+    hash_key        = "ticketId"
+    projection_type = "KEYS_ONLY"
+  }
+
   lifecycle {
     prevent_destroy = true
   }
